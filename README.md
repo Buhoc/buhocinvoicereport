@@ -16,6 +16,12 @@ Módulo gratuito y de código abierto (licencia MIT) de [Buhoc](https://www.buho
 
 📖 **Ficha y guía:** [www.buhoc.com/exportar-facturas-prestashop-gestoria/](https://www.buhoc.com/exportar-facturas-prestashop-gestoria/)
 
+## Demostración en vídeo
+
+[![Exportar facturas de PrestaShop a Excel, PDF y CSV](https://www.buhoc.com/wp-content/uploads/2026/12/miniatura-facturas.jpg)](https://www.buhoc.com/videos-prestashop/exportar-facturas-gestoria/)
+
+[Ver cómo preparar el informe para la gestoría en 1 min 24 s](https://www.buhoc.com/videos-prestashop/exportar-facturas-gestoria/)
+
 ## Qué hace
 
 ### El informe
