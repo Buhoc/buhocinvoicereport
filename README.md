@@ -92,7 +92,7 @@ explicados).
 
 ## Requisitos
 
-- PrestaShop 1.7.8 o superior (probado en 9.2.2) y PHP 7.2 o superior.
+- PrestaShop 1.7.8 o superior (probado en 1.7.8.11 con PHP 7.4 y en 9.2.2 con PHP 8.5) y PHP 7.2 o superior.
 - IA: PHP 8.1 o superior y una clave de API de Claude.
 - MCP: PrestaShop 8.2 o superior, PHP 8.1 y el módulo **PrestaShop MCP Server**.
 
@@ -120,8 +120,9 @@ instalación. No envía facturas, pedidos ni clientes.
   archivos en una carpeta: `php tests/run.php <raíz de PrestaShop> <salida>`.
 - `tools/i18n.py`: genera `translations/es.php` desde los textos del código y
   `tools/es.json`.
-- `vendor/` con el SDK de Anthropic para PHP (`autoloader-suffix`
-  `BuhocInvoiceReport`).
+- `vendor/sdk/` con el SDK de Anthropic para PHP (`autoloader-suffix`
+  `BuhocInvoiceReport`). No va en `vendor/`: PrestaShop carga el
+  `vendor/autoload.php` de cada módulo en todas las páginas, y el SDK necesita PHP 8.1.
 
 ## Novedades
 

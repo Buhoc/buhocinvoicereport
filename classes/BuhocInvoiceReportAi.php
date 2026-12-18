@@ -42,10 +42,10 @@ class BuhocInvoiceReportAi
         $this->module = $module;
     }
 
-    /** PHP 8.1 and the SDK in vendor/. */
+    /** PHP 8.1 and the SDK in vendor/sdk/ (not vendor/autoload.php, which PrestaShop would load on every request). */
     public static function supported()
     {
-        return version_compare(PHP_VERSION, '8.1.0', '>=') && is_file(_PS_MODULE_DIR_ . 'buhocinvoicereport/vendor/autoload.php');
+        return version_compare(PHP_VERSION, '8.1.0', '>=') && is_file(_PS_MODULE_DIR_ . 'buhocinvoicereport/vendor/sdk/autoload.php');
     }
 
     /**

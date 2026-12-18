@@ -173,10 +173,30 @@ class BuhocInvoiceReportData
             $add($line['rate'], $line['total_price_tax_excl'], $line['total_amount']);
         }
         foreach ($invoice->getShippingTaxesBreakdown($order) as $line) {
-            $add($line['rate'], $line['total_tax_excl'], $line['total_amount']);
+            // Some orders store carrier_tax_rate = 0 while charging tax on shipping: take the
+            // rate from the amounts so that tax does not show under 0 %.
+            $percent = (float) $line['rate'];
+            if ($percent == 0 && abs((float) $line['total_amount']) >= 0.005 && abs((float) $line['total_tax_excl']) >= 0.005) {
+                $percent = round((float) $line['total_amount'] / (float) $line['total_tax_excl'] * 100, 1);
+            }
+            $add($percent, $line['total_tax_excl'], $line['total_amount']);
         }
         foreach ($invoice->getWrappingTaxesBreakdown() as $line) {
             $add($line['rate'], $line['total_tax_excl'], $line['total_amount']);
+        }
+        // Products without tax (exports, exempt sales) have no row in order_detail_tax, so
+        // PrestaShop leaves them out of the breakdown. The untaxed remainder of the invoice goes
+        // to 0 %; a remainder that carries tax stays out, so the check still reports it.
+        $sumBase = 0.0;
+        $sumTax = 0.0;
+        foreach ($taxes as $tax) {
+            $sumBase += $tax['base'];
+            $sumTax += $tax['tax'];
+        }
+        $restBase = (float) $invoice->total_paid_tax_excl - $sumBase;
+        $restTax = (float) $invoice->total_paid_tax_incl - (float) $invoice->total_paid_tax_excl - $sumTax;
+        if (abs($restBase) >= 0.005 && abs($restTax) < 0.005) {
+            $add(0, $restBase, 0);
         }
         ksort($taxes, SORT_NUMERIC);
         $taxes = array_reverse($taxes, true);
@@ -308,7 +328,11 @@ class BuhocInvoiceReportData
             $taxes = [];
             $this->spread($taxes, $weights, $productsExcl, $productsTax);
             if ($shippingExcl != 0) {
-                $this->spread($taxes, [sprintf('%.3f', (float) $row['carrier_tax_rate']) => 1], $shippingExcl, $shippingTax);
+                $shippingRate = (float) $row['carrier_tax_rate'];
+                if ($shippingRate == 0 && abs($shippingTax) >= 0.005) {
+                    $shippingRate = round($shippingTax / $shippingExcl * 100, 1);
+                }
+                $this->spread($taxes, [sprintf('%.3f', $shippingRate) => 1], $shippingExcl, $shippingTax);
             }
             ksort($taxes, SORT_NUMERIC);
             $taxes = array_reverse($taxes, true);

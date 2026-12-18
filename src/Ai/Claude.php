@@ -33,7 +33,7 @@ class Claude
      */
     public static function json(string $key, string $model, string $system, string $text, array $schema): array
     {
-        require_once _PS_MODULE_DIR_ . 'buhocinvoicereport/vendor/autoload.php';
+        require_once _PS_MODULE_DIR_ . 'buhocinvoicereport/vendor/sdk/autoload.php';
 
         $options = ['maxRetries' => 2];
         if (class_exists(\Symfony\Component\HttpClient\Psr18Client::class)) {

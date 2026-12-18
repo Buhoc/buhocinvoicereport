@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 1.0.1
+
+- Con PHP inferior a 8.1 (PrestaShop 1.7.8, y 8.0 u 8.1 con PHP 7.4 u 8.0), toda la tienda respondía con un error HTTP 500 aunque las páginas se veían bien. PrestaShop carga el `vendor/autoload.php` de cada módulo activo y el del SDK de Claude exigía PHP 8.1. El SDK pasa a `vendor/sdk/` y solo se carga al usar la IA; en PrestaShop 9 deja de cargarse en cada página. La actualización borra los archivos antiguos.
+- Las facturas con productos sin IVA (exportaciones, ventas exentas) salían con el desglose incompleto: PrestaShop no guarda esas líneas en el desglose de impuestos. Ahora la parte sin IVA va al 0 %.
+- Si un pedido guarda el IVA del transporte a 0 pero lo cobra, el tipo se calcula con los importes y no aparece en el 0 %.
+- Probado en PrestaShop 1.7.8.11 con PHP 7.4 y en 9.2.2 con PHP 8.5.
+
 ## 1.0.0
 
 Primera versión pública de Buhoc Informe de facturas para la gestoría.

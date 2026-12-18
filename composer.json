@@ -16,6 +16,8 @@
         "platform": {
             "php": "8.1.0"
         },
+        "vendor-dir": "vendor/sdk",
+        "platform-check": false,
         "optimize-autoloader": true,
         "prepend-autoloader": false,
         "sort-packages": true,

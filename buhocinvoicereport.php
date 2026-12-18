@@ -65,7 +65,7 @@ class Buhocinvoicereport extends Module
     {
         $this->name = 'buhocinvoicereport';
         $this->tab = 'billing_invoicing';
-        $this->version = '1.0.0';
+        $this->version = '1.0.1';
         $this->author = 'Buhoc';
         $this->need_instance = 0;
         $this->bootstrap = true;
