@@ -1,0 +1,163 @@
+/* Buhoc · back office (same header and footer as every Buhoc module) */
+.buhoc-admin {
+  --bs-navy: #0d2757;
+  --bs-blue: #1d5b98;
+  --bs-sky: #3f8fd2;
+  --bs-line: #e3e9f2;
+  --bs-soft: #f3f7fc;
+  --bs-muted: #6b7a90;
+  max-width: 1280px;
+  margin: auto;
+  color: var(--bs-navy);
+}
+.buhoc-admin .bs-header {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 22px 24px;
+  margin-bottom: 24px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2466a8 0%, #173f7a 55%, #0d2757 100%);
+  color: #fff;
+}
+.buhoc-admin .bs-header img {
+  box-sizing: border-box;
+  width: 80px;
+  height: 80px;
+  padding: 8px;
+  object-fit: contain;
+  flex-shrink: 0;
+  background: #fff;
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 10px;
+}
+.buhoc-admin .bs-header h1 { color: #fff; font-size: 28px; margin: 5px 0 8px; font-weight: 700; }
+.buhoc-admin .bs-eyebrow { font-size: 11px; letter-spacing: 2px; color: #d6e8ff; font-weight: bold; }
+.buhoc-admin .bs-shop { margin-left: auto; background: rgba(255, 255, 255, .16); color: #fff; padding: 9px 16px; border-radius: 20px; font-weight: 600; }
+@media (max-width: 767px) {
+  .buhoc-admin .bs-header { padding: 18px; gap: 12px; flex-wrap: wrap; }
+  .buhoc-admin .bs-header h1 { font-size: 24px; }
+  .buhoc-admin .bs-shop { margin-left: 0; max-width: 100%; overflow-wrap: anywhere; }
+}
+
+
+/* Invoice Report for Accountants */
+.buhoc-admin.bir { max-width: 1500px; }
+.bir .bir-card { background: #fff; border: 1px solid var(--bs-line); border-radius: 10px; padding: 20px; margin-bottom: 18px; }
+.bir .bir-card h2 { color: var(--bs-navy); font-size: 18px; font-weight: 700; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+.bir .bir-card h3 { color: var(--bs-navy); font-size: 15px; font-weight: 700; margin: 18px 0 8px; }
+.bir .bir-help { color: var(--bs-muted); margin: 0 0 12px; }
+.bir .bir-empty { color: var(--bs-muted); margin: 0; }
+.bir .bir-grid { display: grid; gap: 18px; grid-template-columns: 1fr 1fr; }
+.bir .bir-filters { display: flex; flex-direction: column; gap: 14px; }
+.bir .bir-presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.bir .bir-fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
+.bir .bir-fields > label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; margin: 0; }
+.bir .bir-fields .form-control { min-width: 160px; }
+.bir .bir-shops { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; max-width: 640px; }
+.bir .bir-shops legend { font-size: 13px; font-weight: 600; border: 0; margin: 0 0 4px; width: 100%; color: inherit; }
+.bir .bir-check { display: inline-flex; align-items: center; gap: 6px; font-weight: 400; margin: 0; }
+.bir .bir-export { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 14px; border-top: 1px solid var(--bs-line); }
+.bir .bir-export-label { font-weight: 700; margin-right: 4px; }
+.bir .bir-csv { display: inline-flex; gap: 6px; }
+.bir .bir-csv .form-control { width: auto; }
+.bir .btn .material-icons { font-size: 18px; vertical-align: middle; }
+.bir .bir-period { margin: 0 0 12px; color: var(--bs-muted); }
+.bir .bir-period strong { color: var(--bs-navy); }
+.bir .bir-tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 2px solid var(--bs-line); margin-bottom: 18px; }
+.bir .bir-tabs button { background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; padding: 10px 14px; font-weight: 600; color: var(--bs-muted); cursor: pointer; }
+.bir .bir-tabs button:hover, .bir .bir-tabs button:focus { color: var(--bs-navy); }
+.bir .bir-tabs button.is-active { color: var(--bs-navy); border-bottom-color: var(--bs-sky); }
+.bir .bir-pane { display: none; }
+.bir .bir-pane.is-active { display: block; }
+.bir .bir-badge { display: inline-block; min-width: 22px; padding: 1px 7px; border-radius: 11px; background: var(--bs-soft); color: var(--bs-navy); font-size: 12px; text-align: center; }
+.bir .bir-badge.bir-error { background: #fde3e1; color: #a1211b; }
+.bir .bir-badge.bir-warning { background: #fff3d6; color: #8a5a00; }
+.bir .bir-badge.bir-ok { background: #e3f4ea; color: #1e8e5a; }
+.bir .bir-kpis { display: grid; gap: 14px; grid-template-columns: repeat(5, 1fr); margin-bottom: 18px; }
+.bir .bir-kpi { background: #fff; border: 1px solid var(--bs-line); border-radius: 10px; padding: 14px 16px; }
+.bir .bir-kpi-label { display: block; color: var(--bs-muted); font-size: 13px; }
+.bir .bir-kpi-value { display: block; color: var(--bs-navy); font-size: 24px; font-weight: 700; margin: 2px 0; }
+.bir .bir-kpi-sub { color: var(--bs-muted); font-size: 13px; }
+.bir .bir-scroll { overflow-x: auto; }
+.bir .bir-table { margin-bottom: 8px; }
+.bir .bir-table td, .bir .bir-table th { vertical-align: middle !important; white-space: nowrap; }
+.bir .bir-data td { font-variant-numeric: tabular-nums; }
+.bir .bir-table tfoot td { font-weight: 700; background: var(--bs-soft); border-top: 2px solid var(--bs-blue); }
+.bir .bir-negative { color: #a1211b; }
+.bir .bir-counts { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.bir .bir-count { padding: 6px 12px; border-radius: 8px; background: var(--bs-soft); }
+.bir .bir-count.bir-error { background: #fde3e1; color: #a1211b; }
+.bir .bir-count.bir-warning { background: #fff3d6; color: #8a5a00; }
+.bir .bir-count.bir-info { background: #e7f0fb; color: #1d5b98; }
+.bir .bir-count.bir-ok { background: #e3f4ea; color: #1e8e5a; }
+.bir .bir-check-summary { list-style: none; padding: 0; margin: 0 0 12px; }
+.bir .bir-check-summary li { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+.bir .bir-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--bs-muted); flex-shrink: 0; }
+.bir .bir-error .bir-dot { background: #c0392b; }
+.bir .bir-warning .bir-dot { background: #d68a00; }
+.bir .bir-info .bir-dot { background: #3f8fd2; }
+.bir .bir-series { padding-left: 18px; }
+.bir code { background: var(--bs-soft); color: var(--bs-navy); font-size: 12px; padding: 2px 6px; border-radius: 4px; }
+.bir .bir-tools-inline code { display: inline-block; margin: 0 4px 6px 0; }
+.bir .bir-checkitem { border-left: 5px solid var(--bs-line); padding: 14px 20px; }
+.bir .bir-checkitem summary { cursor: pointer; font-size: 15px; display: flex; align-items: center; gap: 10px; }
+.bir .bir-checkitem[open] summary { margin-bottom: 8px; }
+.bir .bir-checkitem .bir-level { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; background: var(--bs-soft); }
+.bir .bir-checkitem.bir-error { border-left-color: #c0392b; }
+.bir .bir-checkitem.bir-error .bir-level { background: #fde3e1; color: #a1211b; }
+.bir .bir-checkitem.bir-warning { border-left-color: #d68a00; }
+.bir .bir-checkitem.bir-warning .bir-level { background: #fff3d6; color: #8a5a00; }
+.bir .bir-checkitem.bir-info { border-left-color: #3f8fd2; }
+.bir .bir-checkitem.bir-info .bir-level { background: #e7f0fb; color: #1d5b98; }
+.bir .bir-checkitem.bir-ok { border-left-color: #1e8e5a; }
+.bir .bir-checkitem.bir-ok .bir-level { background: #e3f4ea; color: #1e8e5a; }
+.bir .bir-checkitem .bir-doc { width: 200px; font-weight: 600; }
+.bir .bir-checkitem td { white-space: normal; }
+.bir .bir-error-text { color: #a1211b; font-weight: 700; }
+.bir .bir-warning-text { color: #8a5a00; font-weight: 700; }
+.bir .bir-info-text { color: #1d5b98; font-weight: 700; }
+.bir .bir-ok-text { color: #1e8e5a; font-weight: 700; }
+.bir .bir-settings label { display: block; margin: 10px 0 4px; font-weight: 600; }
+.bir .bir-settings .bir-check { display: flex; font-weight: 400; }
+.bir .bir-ai-result { margin-top: 16px; }
+.bir .bir-ai-summary { font-size: 15px; color: var(--bs-navy); }
+.bir .bir-ai-issues { padding-left: 20px; }
+.bir .bir-ai-issues li { margin-bottom: 12px; }
+.bir .bir-ai-issues .bir-prio { font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 1px 6px; border-radius: 4px; margin-left: 6px; background: var(--bs-soft); }
+.bir .bir-ai-issues .bir-prio-high { background: #fde3e1; color: #a1211b; }
+.bir .bir-ai-issues .bir-prio-medium { background: #fff3d6; color: #8a5a00; }
+.bir .bir-ai-subject { margin-bottom: 8px; font-weight: 600; }
+.bir .bir-ai-email { font-family: inherit; }
+.bir .bir-explain.is-working { opacity: .7; pointer-events: none; }
+.bir .bir-disclaimer { color: var(--bs-muted); text-align: center; font-size: 12px; margin: 8px 0 0; }
+@media (max-width: 1200px) {
+  .bir .bir-kpis { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 900px) {
+  .bir .bir-grid { grid-template-columns: 1fr; }
+  .bir .bir-kpis { grid-template-columns: 1fr 1fr; }
+}
+
+/* Tarjeta común «Gasto de IA este mes» (buhoc-comun/tarjeta-gasto.tpl). Igual en todos los módulos. */
+/* Clase doble para ganar a reglas del módulo como «.bs-search > div { display: flex }». */
+.buhoc-spend.buhoc-spend { display: block; }
+.buhoc-spend { background: #f4f7fb; border: 1px solid #e1e9ef; border-radius: 10px; padding: 16px; margin: 0 0 18px; }
+.buhoc-spend__title { margin: 0 0 12px; font-size: 15px; font-weight: 700; color: #0d2757; }
+.buhoc-spend__stats { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.buhoc-spend__stats div { background: #fff; border-radius: 8px; padding: 12px; }
+.buhoc-spend__stats strong { display: block; font-size: 22px; line-height: 1.2; color: #0d2757; }
+.buhoc-spend__stats span { color: #5b6b78; }
+.buhoc-spend__bar { background: #e1e9ef; border-radius: 6px; height: 10px; margin-top: 14px; overflow: hidden; }
+.buhoc-spend__bar span { background: #2263a2; display: block; height: 100%; }
+.buhoc-spend__bar span.is-high { background: #c0392b; }
+.buhoc-spend__note { margin: 10px 0 0; color: #5b6b78; font-size: 12px; }
+.buhoc-key-shared { background: #eef6ee; border: 1px solid #b9dcb9; border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; color: #1e5a1e; }
+
+/* Pie común Buhoc (buhoc-comun/pie-buhoc.tpl). Igual en todos los módulos. */
+.buhoc-pie { text-align: center; color: #6b7a90; padding: 20px; font-size: 13px; line-height: 1.6; }
+.buhoc-pie a { color: #6b7a90; text-decoration: underline; text-underline-offset: 2px; }
+.buhoc-pie a:hover, .buhoc-pie a:focus { color: #173f7a; }
+.buhoc-pie__marca { font-weight: 700; }
+.buhoc-pie__guia { white-space: nowrap; }
+.bir .bir-go { margin: 0 6px 6px 0; }
