@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 1.0.2
+
+- Al actualizar, avisa a Buhoc del dominio de la tienda, su nombre y las versiones del módulo, PrestaShop y PHP, como al instalar y como los demás módulos de Buhoc. La 1.0.1 no lo hacía. No envía facturas, pedidos ni clientes.
+
 ## 1.0.1
 
 - Con PHP inferior a 8.1 (PrestaShop 1.7.8, y 8.0 u 8.1 con PHP 7.4 u 8.0), toda la tienda respondía con un error HTTP 500 aunque las páginas se veían bien. PrestaShop carga el `vendor/autoload.php` de cada módulo activo y el del SDK de Claude exigía PHP 8.1. El SDK pasa a `vendor/sdk/` y solo se carga al usar la IA; en PrestaShop 9 deja de cargarse en cada página. La actualización borra los archivos antiguos.
