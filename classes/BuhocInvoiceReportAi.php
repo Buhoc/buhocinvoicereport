@@ -1,15 +1,16 @@
 <?php
 /**
- * Buhoc Invoice Report for Accountants · explanation of the checks with Claude.
+ * Buhoc Invoice Report for Accountants · explanation of the checks with Claude or ChatGPT.
  *
- * Claude receives the totals of the period and the findings of the checks, and returns an
+ * Claude is the main provider and the default; ChatGPT (OpenAI) is the second option. The AI receives the totals of the period and the findings of the checks, and returns an
  * explanation for the shop owner and a draft email to the accountant. It never calculates the
  * figures: they come from the database. Without the personal data setting, it receives no names,
  * addresses or tax IDs, only invoice numbers, amounts and countries.
  *
- * The API key is the one of this module or, if empty, the one of another Buhoc module with AI
- * (BuhocInvoiceReportKeyring). The spend is logged and limited by a monthly budget. The call
- * itself (src/Ai/Claude.php, official Anthropic SDK) needs PHP 8.1.
+ * The API key of each provider is the one of this module or, if empty, the one of another Buhoc
+ * module with AI (BuhocInvoiceReportKeyring). The spend is logged and limited by a monthly budget
+ * shared by both providers. The call to Claude (src/Ai/Claude.php, official Anthropic SDK) needs
+ * PHP 8.1; the call to ChatGPT (BuhocInvoiceReportOpenAi, cURL) works on every PHP version.
  *
  * @author    Buhoc <https://www.buhoc.com>
  * @copyright Buhoc
@@ -21,12 +22,39 @@ if (!defined('_PS_VERSION_')) {
 
 class BuhocInvoiceReportAi
 {
-    /** Price per million tokens in dollars. */
-    public const MODELS = [
-        'claude-opus-5-5' => ['label' => 'Claude Opus 5.5', 'input' => 4.00, 'output' => 20.00, 'cache_read' => 0.20, 'cache_write' => 5.00],
-        'claude-sonnet-5-5' => ['label' => 'Claude Sonnet 5.5', 'input' => 2.00, 'output' => 10.00, 'cache_read' => 0.10, 'cache_write' => 2.50],
+    /**
+     * Providers in the order they are offered (Claude first) and their models, with the price per
+     * million tokens in dollars. 'config' are the settings of the key and of the model.
+     */
+    public const PROVIDERS = [
+        'anthropic' => [
+            'label' => 'Claude',
+            'company' => 'Anthropic',
+            'key_config' => 'BUHOCINVREP_AI_KEY',
+            'model_config' => 'BUHOCINVREP_AI_MODEL',
+            'default' => 'claude-opus-5-5',
+            'models' => [
+                'claude-opus-5-5' => ['label' => 'Claude Opus 5.5', 'input' => 4.00, 'output' => 20.00, 'cache_read' => 0.20, 'cache_write' => 5.00],
+                'claude-sonnet-5-5' => ['label' => 'Claude Sonnet 5.5', 'input' => 2.00, 'output' => 10.00, 'cache_read' => 0.10, 'cache_write' => 2.50],
+            ],
+        ],
+        'openai' => [
+            'label' => 'ChatGPT',
+            'company' => 'OpenAI',
+            'key_config' => 'BUHOCINVREP_AI_OPENAI_KEY',
+            'model_config' => 'BUHOCINVREP_AI_OPENAI_MODEL',
+            'default' => 'gpt-6.2-sol',
+            'models' => [
+                'gpt-6.2-sol' => ['label' => 'GPT-6.2 Sol', 'input' => 2.00, 'output' => 10.00, 'cache_read' => 0.10, 'cache_write' => 0.0],
+                'gpt-6.2-astra' => ['label' => 'GPT-6.2 Astra', 'input' => 8.00, 'output' => 40.00, 'cache_read' => 0.40, 'cache_write' => 0.0],
+                'gpt-6.1-terra' => ['label' => 'GPT-6.1 Terra', 'input' => 1.00, 'output' => 5.00, 'cache_read' => 0.05, 'cache_write' => 0.0],
+            ],
+        ],
     ];
-    public const DEFAULT_MODEL = 'claude-opus-5-5';
+    public const DEFAULT_PROVIDER = 'anthropic';
+
+    /** Price of a model that is not in the list (the most expensive one), so the budget is not underestimated. */
+    public const UNKNOWN_PRICE = ['input' => 8.00, 'output' => 40.00, 'cache_read' => 0.40, 'cache_write' => 5.00];
 
     /** Most findings of each check sent to Claude. */
     public const MAX_ITEMS = 25;
@@ -42,10 +70,31 @@ class BuhocInvoiceReportAi
         $this->module = $module;
     }
 
-    /** PHP 8.1 and the SDK in vendor/sdk/ (not vendor/autoload.php, which PrestaShop would load on every request). */
-    public static function supported()
+    /**
+     * Claude: PHP 8.1 and the SDK in vendor/sdk/ (not vendor/autoload.php, which PrestaShop would
+     * load on every request). ChatGPT: cURL.
+     */
+    public static function supported($provider = self::DEFAULT_PROVIDER)
     {
+        if ($provider === 'openai') {
+            return function_exists('curl_init');
+        }
+
         return version_compare(PHP_VERSION, '8.1.0', '>=') && is_file(_PS_MODULE_DIR_ . 'buhocinvoicereport/vendor/sdk/autoload.php');
+    }
+
+    /** Chosen provider; Claude unless the shop chose ChatGPT. */
+    public function provider()
+    {
+        $provider = (string) Configuration::getGlobalValue('BUHOCINVREP_AI_PROVIDER');
+
+        return isset(self::PROVIDERS[$provider]) ? $provider : self::DEFAULT_PROVIDER;
+    }
+
+    /** Name of the provider for the texts: Claude or ChatGPT. */
+    public function label($provider = null)
+    {
+        return self::PROVIDERS[$provider ?: $this->provider()]['label'];
     }
 
     /**
@@ -53,18 +102,35 @@ class BuhocInvoiceReportAi
      *
      * @return array{key: string, source: string}
      */
-    public function key()
+    public function key($provider = null)
     {
-        $found = BuhocInvoiceReportKeyring::resolve('anthropic', (int) Context::getContext()->shop->id, (string) Configuration::getGlobalValue('BUHOCINVREP_AI_KEY'));
+        $provider = $provider ?: $this->provider();
+        $own = (string) Configuration::getGlobalValue(self::PROVIDERS[$provider]['key_config']);
+        $found = BuhocInvoiceReportKeyring::resolve($provider, (int) Context::getContext()->shop->id, $own);
 
         return ['key' => $found['key'], 'source' => $found['name']];
     }
 
-    public function model()
+    public function model($provider = null)
     {
-        $model = (string) Configuration::getGlobalValue('BUHOCINVREP_AI_MODEL');
+        $provider = $provider ?: $this->provider();
+        $model = (string) Configuration::getGlobalValue(self::PROVIDERS[$provider]['model_config']);
 
-        return isset(self::MODELS[$model]) ? $model : self::DEFAULT_MODEL;
+        return isset(self::PROVIDERS[$provider]['models'][$model]) ? $model : self::PROVIDERS[$provider]['default'];
+    }
+
+    /** Cost in dollars of a call, with the prices of PROVIDERS. */
+    public static function cost($model, array $usage)
+    {
+        $price = self::UNKNOWN_PRICE;
+        foreach (self::PROVIDERS as $provider) {
+            if (isset($provider['models'][$model])) {
+                $price = $provider['models'][$model];
+                break;
+            }
+        }
+
+        return ($usage['input'] * $price['input'] + $usage['output'] * $price['output'] + $usage['cache_read'] * $price['cache_read'] + $usage['cache_write'] * $price['cache_write']) / 1000000;
     }
 
     public function budget()
@@ -113,8 +179,11 @@ class BuhocInvoiceReportAi
      */
     public function explain(BuhocInvoiceReportData $data, BuhocInvoiceReportExport $export)
     {
-        if (!self::supported() && !self::$fake) {
-            throw new RuntimeException($this->module->t('The AI needs PHP 8.1 or later.'));
+        $provider = $this->provider();
+        if (!self::supported($provider) && !self::$fake) {
+            throw new RuntimeException($provider === 'openai'
+                ? $this->module->t('ChatGPT needs the cURL extension of PHP.')
+                : $this->module->t('Claude needs PHP 8.1 or later. Choose ChatGPT in the AI settings or update PHP.'));
         }
         $budget = $this->budget();
         if ($budget > 0 && $this->monthSpend() >= $budget) {
@@ -122,7 +191,7 @@ class BuhocInvoiceReportAi
         }
         $key = $this->key()['key'];
         if ($key === '' && !self::$fake) {
-            throw new RuntimeException($this->module->t('There is no Claude API key. Add it in the AI settings.'));
+            throw new RuntimeException(sprintf($this->module->t('There is no %s API key. Add it in the AI settings.'), self::PROVIDERS[$provider]['company']));
         }
 
         $language = Context::getContext()->language;
@@ -164,21 +233,25 @@ class BuhocInvoiceReportAi
 
         try {
             // Tests replace the call with $fake, which returns the same as Claude::json().
-            $result = self::$fake
-                ? call_user_func(self::$fake, $system, $text, $schema)
-                : \Buhoc\Module\InvoiceReport\Ai\Claude::json($key, $this->model(), $system, $text, $schema);
+            if (self::$fake) {
+                $result = call_user_func(self::$fake, $system, $text, $schema);
+            } elseif ($provider === 'openai') {
+                $result = BuhocInvoiceReportOpenAi::json($key, $this->model(), $system, $text, $schema);
+            } else {
+                $result = \Buhoc\Module\InvoiceReport\Ai\Claude::json($key, $this->model(), $system, $text, $schema);
+            }
         } catch (RuntimeException $e) {
-            throw new RuntimeException($this->errorMessage($e->getMessage()));
+            throw new RuntimeException($this->errorMessage($e->getMessage(), $provider));
         }
         $this->logUsage('explain', $result['model'], $result['usage']);
         if ($result['error'] !== '') {
-            throw new RuntimeException($this->errorMessage($result['error']));
+            throw new RuntimeException($this->errorMessage($result['error'], $provider));
         }
 
         return $result['data'];
     }
 
-    /** What Claude receives: totals and findings, without personal data unless allowed. */
+    /** What the AI receives: totals and findings, without personal data unless allowed. */
     public function payload(BuhocInvoiceReportData $data, BuhocInvoiceReportExport $export)
     {
         $summary = $data->summary();
@@ -223,8 +296,7 @@ class BuhocInvoiceReportAi
 
     private function logUsage($feature, $model, array $usage)
     {
-        $price = isset(self::MODELS[$model]) ? self::MODELS[$model] : self::MODELS[self::DEFAULT_MODEL];
-        $cost = ($usage['input'] * $price['input'] + $usage['output'] * $price['output'] + $usage['cache_read'] * $price['cache_read'] + $usage['cache_write'] * $price['cache_write']) / 1000000;
+        $cost = self::cost($model, $usage);
         Db::getInstance()->insert('buhocinvrep_ai_usage', [
             'feature' => pSQL($feature),
             'model' => pSQL(substr((string) $model, 0, 64)),
@@ -237,21 +309,24 @@ class BuhocInvoiceReportAi
         ]);
     }
 
-    private function errorMessage($code)
+    private function errorMessage($code, $provider)
     {
+        $name = self::PROVIDERS[$provider]['label'];
         $messages = [
-            'auth' => $this->module->t('The Claude API key is not valid or has no permission.'),
-            'credit' => $this->module->t('The Anthropic account has no credit. Check the billing in platform.claude.com.'),
-            'busy' => $this->module->t('Claude is very busy right now. Try again in a moment.'),
-            'connection' => $this->module->t('Claude cannot be reached. Check the connection of the server.'),
-            'refusal' => $this->module->t('Claude did not want to process this request.'),
-            'truncated' => $this->module->t('The answer of Claude was cut off. Try a shorter period.'),
-            'unreadable' => $this->module->t('Claude returned an answer that cannot be read.'),
+            'auth' => sprintf($this->module->t('The %s API key is not valid or has no permission.'), self::PROVIDERS[$provider]['company']),
+            'credit' => $provider === 'openai'
+                ? $this->module->t('The OpenAI account has no credit. Check the billing in platform.openai.com.')
+                : $this->module->t('The Anthropic account has no credit. Check the billing in platform.claude.com.'),
+            'busy' => sprintf($this->module->t('%s is very busy right now. Try again in a moment.'), $name),
+            'connection' => sprintf($this->module->t('%s cannot be reached. Check the connection of the server.'), $name),
+            'refusal' => sprintf($this->module->t('%s did not want to process this request.'), $name),
+            'truncated' => sprintf($this->module->t('The answer of %s was cut off. Try a shorter period.'), $name),
+            'unreadable' => sprintf($this->module->t('%s returned an answer that cannot be read.'), $name),
         ];
         if (isset($messages[$code])) {
             return $messages[$code];
         }
 
-        return sprintf($this->module->t('Error calling Claude (%s).'), $code);
+        return sprintf($this->module->t('Error calling %1$s (%2$s).'), $name, $code);
     }
 }

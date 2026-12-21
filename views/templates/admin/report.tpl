@@ -174,15 +174,19 @@
     {assign var=ai value=$bir.ai}
     <div class="bir-grid">
       <div class="bir-card">
-        <h2><i class="material-icons">auto_awesome</i> {l s='Explain the checks with Claude' mod='buhocinvoicereport'}</h2>
-        <p class="bir-help">{l s='Claude reads the totals and the findings of this period, tells you what each one means and how to fix it, and writes the email to your accountant. The figures come from your database: Claude does not calculate them.' mod='buhocinvoicereport'}</p>
+        <h2><i class="material-icons">auto_awesome</i> {l s='Explain the checks with %s' sprintf=[$ai.label] mod='buhocinvoicereport'}</h2>
+        <p class="bir-help">{l s='%1$s reads the totals and the findings of this period, tells you what each one means and how to fix it, and writes the email to your accountant. The figures come from your database: %1$s does not calculate them.' sprintf=[$ai.label] mod='buhocinvoicereport'}</p>
         {if !$ai.supported}
-          <div class="alert alert-warning">{l s='The AI needs PHP 8.1 or later. The report and the files work without it.' mod='buhocinvoicereport'}</div>
+          {if $ai.provider == 'openai'}
+            <div class="alert alert-warning">{l s='ChatGPT needs the cURL extension of PHP. The report and the files work without it.' mod='buhocinvoicereport'}</div>
+          {else}
+            <div class="alert alert-warning">{l s='Claude needs PHP 8.1 or later. You can choose ChatGPT in the AI settings, which works with your PHP. The report and the files work without AI.' mod='buhocinvoicereport'}</div>
+          {/if}
         {elseif !$ai.has_key}
-          <div class="alert alert-info">{l s='Add a Claude API key in the AI settings to use it.' mod='buhocinvoicereport'}</div>
+          <div class="alert alert-info">{l s='Add a %s API key in the AI settings to use it.' sprintf=[$ai.company] mod='buhocinvoicereport'}</div>
         {elseif $bir.report}
-          <button type="button" class="btn btn-primary bir-explain" data-url="{$bir.ajax_url|escape:'htmlall':'UTF-8'}" data-working="{l s='Claude is reading the report…' mod='buhocinvoicereport'}"><i class="material-icons">auto_awesome</i> {l s='Explain this period' mod='buhocinvoicereport'}</button>
-          <p class="bir-help bir-privacy">{if $bir.personal}{l s='Claude will receive the names and tax IDs that appear in the findings.' mod='buhocinvoicereport'}{else}{l s='Claude receives invoice numbers, amounts and countries, without names, addresses or tax IDs.' mod='buhocinvoicereport'}{/if}</p>
+          <button type="button" class="btn btn-primary bir-explain" data-url="{$bir.ajax_url|escape:'htmlall':'UTF-8'}" data-working="{l s='%s is reading the report…' sprintf=[$ai.label] mod='buhocinvoicereport'}"><i class="material-icons">auto_awesome</i> {l s='Explain this period' mod='buhocinvoicereport'}</button>
+          <p class="bir-help bir-privacy">{if $bir.personal}{l s='%s will receive the names and tax IDs that appear in the findings.' sprintf=[$ai.label] mod='buhocinvoicereport'}{else}{l s='%s receives invoice numbers, amounts and countries, without names, addresses or tax IDs.' sprintf=[$ai.label] mod='buhocinvoicereport'}{/if}</p>
         {/if}
         <div class="bir-ai-result" hidden>
           <div class="bir-ai-error alert alert-danger" hidden></div>
@@ -198,27 +202,40 @@
         </div>
       </div>
       <div class="bir-card">
-        {include file='./tarjeta-gasto.tpl' usage=$ai.usage provider_name='Anthropic'}
+        {include file='./tarjeta-gasto.tpl' usage=$ai.usage provider_name=$ai.company}
         <form method="post" action="{$bir.action|escape:'htmlall':'UTF-8'}&amp;token={$bir.token|escape:'htmlall':'UTF-8'}&amp;tab=ai" class="bir-settings">
           <h3>{l s='AI settings' mod='buhocinvoicereport'}</h3>
-          <label for="bir-key">{l s='Claude API key' mod='buhocinvoicereport'}</label>
-          <input type="password" id="bir-key" name="BUHOCINVREP_AI_KEY" class="form-control" autocomplete="off" placeholder="{if $ai.own_key}{$ai.own_key|escape:'htmlall':'UTF-8'}{else}sk-ant-…{/if}"{if !$bir.can_edit} disabled{/if}>
-          {if $ai.own_key}
-            <label class="bir-check"><input type="checkbox" name="delete_key" value="1"> {l s='Delete the key of this module' mod='buhocinvoicereport'}</label>
-          {elseif $ai.shared_from}
-            <p class="bir-help">{l s='Using the key of the module «%s». Write another one here to use a key of its own.' sprintf=[$ai.shared_from] mod='buhocinvoicereport'}</p>
-          {else}
-            <p class="bir-help">{l s='Create it in platform.claude.com › API keys. If another Buhoc module has one, it is used automatically.' mod='buhocinvoicereport'}</p>
-          {/if}
-          <label for="bir-model">{l s='Model' mod='buhocinvoicereport'}</label>
-          <select id="bir-model" name="BUHOCINVREP_AI_MODEL" class="form-control"{if !$bir.can_edit} disabled{/if}>
-            {foreach $ai.models as $model}<option value="{$model.id|escape:'htmlall':'UTF-8'}"{if $model.id == $ai.model} selected{/if}>{$model.label|escape:'htmlall':'UTF-8'}</option>{/foreach}
+          <label for="bir-provider">{l s='AI provider' mod='buhocinvoicereport'}</label>
+          <select id="bir-provider" name="BUHOCINVREP_AI_PROVIDER" class="form-control bir-provider"{if !$bir.can_edit} disabled{/if}>
+            {foreach $ai.providers as $p}<option value="{$p.id|escape:'htmlall':'UTF-8'}"{if $p.id == $ai.provider} selected{/if}>{if $p.id == 'anthropic'}{l s='Claude (Anthropic), recommended' mod='buhocinvoicereport'}{else}{l s='ChatGPT (OpenAI), second option' mod='buhocinvoicereport'}{/if}</option>{/foreach}
           </select>
+          <p class="bir-help">{l s='We work with Claude and recommend it. If you already pay for OpenAI, you can use ChatGPT instead.' mod='buhocinvoicereport'}</p>
+          {foreach $ai.providers as $p}
+            <fieldset class="bir-provider-box" data-provider="{$p.id|escape:'htmlall':'UTF-8'}">
+              <legend>{$p.label|escape:'htmlall':'UTF-8'} ({$p.company|escape:'htmlall':'UTF-8'})</legend>
+              <label for="bir-key-{$p.id|escape:'htmlall':'UTF-8'}">{l s='%s API key' sprintf=[$p.company] mod='buhocinvoicereport'}</label>
+              <input type="password" id="bir-key-{$p.id|escape:'htmlall':'UTF-8'}" name="{$p.key_field|escape:'htmlall':'UTF-8'}" class="form-control" autocomplete="off" placeholder="{if $p.own_key}{$p.own_key|escape:'htmlall':'UTF-8'}{elseif $p.id == 'anthropic'}sk-ant-…{else}sk-…{/if}"{if !$bir.can_edit} disabled{/if}>
+              {if $p.own_key}
+                <label class="bir-check"><input type="checkbox" name="delete_key_{$p.id|escape:'htmlall':'UTF-8'}" value="1"> {l s='Delete the key of this module' mod='buhocinvoicereport'}</label>
+              {elseif $p.shared_from}
+                <p class="bir-help">{l s='Using the key of the module «%s». Write another one here to use a key of its own.' sprintf=[$p.shared_from] mod='buhocinvoicereport'}</p>
+              {elseif $p.id == 'anthropic'}
+                <p class="bir-help">{l s='Create it in platform.claude.com › API keys. If another Buhoc module has one, it is used automatically.' mod='buhocinvoicereport'}</p>
+              {else}
+                <p class="bir-help">{l s='Create it in platform.openai.com › API keys. If another Buhoc module has one, it is used automatically.' mod='buhocinvoicereport'}</p>
+              {/if}
+              {if !$p.supported && $p.id == 'anthropic'}<p class="bir-warning-text">{l s='Claude needs PHP 8.1 or later.' mod='buhocinvoicereport'}</p>{/if}
+              <label for="bir-model-{$p.id|escape:'htmlall':'UTF-8'}">{l s='Model' mod='buhocinvoicereport'}</label>
+              <select id="bir-model-{$p.id|escape:'htmlall':'UTF-8'}" name="{$p.model_field|escape:'htmlall':'UTF-8'}" class="form-control"{if !$bir.can_edit} disabled{/if}>
+                {foreach $p.models as $model}<option value="{$model.id|escape:'htmlall':'UTF-8'}"{if $model.id == $p.model} selected{/if}>{$model.label|escape:'htmlall':'UTF-8'}</option>{/foreach}
+              </select>
+            </fieldset>
+          {/foreach}
           <label for="bir-budget">{l s='Monthly budget in dollars (0 = no limit)' mod='buhocinvoicereport'}</label>
           <input type="number" id="bir-budget" name="BUHOCINVREP_AI_BUDGET" min="0" step="1" value="{$ai.budget|floatval}" class="form-control"{if !$bir.can_edit} disabled{/if}>
           <h3>{l s='Report settings' mod='buhocinvoicereport'}</h3>
           <label class="bir-check"><input type="checkbox" name="BUHOCINVREP_LINES" value="1"{if $bir.lines_default} checked{/if}{if !$bir.can_edit} disabled{/if}> {l s='Show the line detail and include it in the Excel file' mod='buhocinvoicereport'}</label>
-          <label class="bir-check"><input type="checkbox" name="BUHOCINVREP_PERSONAL" value="1"{if $bir.personal} checked{/if}{if !$bir.can_edit} disabled{/if}> {l s='Send customer names and tax IDs to Claude' mod='buhocinvoicereport'}</label>
+          <label class="bir-check"><input type="checkbox" name="BUHOCINVREP_PERSONAL" value="1"{if $bir.personal} checked{/if}{if !$bir.can_edit} disabled{/if}> {l s='Send customer names and tax IDs to the AI' mod='buhocinvoicereport'}</label>
           <p class="bir-help">{l s='Off by default, for the explanation and for the MCP tools. The files for the accountant always have every datum.' mod='buhocinvoicereport'}</p>
           {if $bir.can_edit}<button type="submit" name="submitBuhocinvrepSettings" value="1" class="btn btn-primary">{l s='Save' mod='buhocinvoicereport'}</button>{/if}
         </form>
@@ -241,7 +258,6 @@
       </p>
       {if $st.enabled && (!$st.registered || $st.features == 0) && $bir.can_edit}
         <form method="post" action="{$bir.action|escape:'htmlall':'UTF-8'}&amp;token={$bir.token|escape:'htmlall':'UTF-8'}&amp;tab=ai">
-          <input type="hidden" name="BUHOCINVREP_AI_MODEL" value="{$ai.model|escape:'htmlall':'UTF-8'}">
           <input type="hidden" name="BUHOCINVREP_AI_BUDGET" value="{$ai.budget|floatval}">
           <input type="hidden" name="BUHOCINVREP_LINES" value="{if $bir.lines_default}1{else}0{/if}">
           <input type="hidden" name="BUHOCINVREP_PERSONAL" value="{if $bir.personal}1{else}0{/if}">

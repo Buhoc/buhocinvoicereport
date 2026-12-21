@@ -4,8 +4,8 @@ Exporta en un clic **todas las facturas y abonos de un periodo** de tu tienda
 PrestaShop, con su **desglose de IVA**, en **Excel, PDF o CSV**, listos para
 la gestoría. Antes de enviarlos, el módulo **comprueba que la numeración y los
 totales cuadran** con los pedidos y te avisa de lo que la gestoría va a
-preguntar. Con una clave de **Claude**, la IA te explica cada aviso, cómo
-corregirlo y te redacta el correo para la gestoría.
+preguntar. Con una clave de **Claude** (o de ChatGPT, como segunda opción), la
+IA te explica cada aviso, cómo corregirlo y te redacta el correo para la gestoría.
 
 Es **de solo lectura**: no cambia facturas, pedidos ni clientes. Funciona en
 **multitienda** y en PrestaShop 1.7.8, 8 y 9.
@@ -69,8 +69,14 @@ Se generan al pedirlos y no se guardan en el servidor.
 Con una clave de API de Claude (o la de otro módulo de Buhoc, que se usa sola),
 el botón **Explicar este periodo** devuelve un resumen, cada aviso con su
 explicación y cómo corregirlo, y el correo para la gestoría. Las cifras salen
-siempre de la base de datos. Por defecto Claude **no recibe nombres,
+siempre de la base de datos. Por defecto la IA **no recibe nombres,
 direcciones ni NIF**. Presupuesto mensual y tarjeta de gasto.
+
+**Claude es el proveedor principal y el recomendado**: trabajamos con él. Si tu
+tienda ya paga OpenAI, en los ajustes de IA puedes elegir **ChatGPT como
+segunda opción**, con su clave (o la de otro módulo de Buhoc) y su modelo.
+OpenAI no guarda las peticiones (`store: false`). ChatGPT funciona también con
+PHP inferior a 8.1, porque se llama con cURL y no necesita SDK.
 
 ### Herramientas para Claude (MCP)
 
@@ -99,7 +105,8 @@ explicados).
 ## Requisitos
 
 - PrestaShop 1.7.8 o superior (probado en 1.7.8.11 con PHP 7.4 y en 9.2.2 con PHP 8.5) y PHP 7.2 o superior.
-- IA: PHP 8.1 o superior y una clave de API de Claude.
+- IA con Claude: PHP 8.1 o superior y una clave de API de Claude.
+- IA con ChatGPT (segunda opción): la extensión cURL de PHP y una clave de API de OpenAI.
 - MCP: PrestaShop 8.2 o superior, PHP 8.1 y el módulo **PrestaShop MCP Server**.
 
 ## Instalación
@@ -129,6 +136,8 @@ instalación. No envía facturas, pedidos ni clientes.
 - `vendor/sdk/` con el SDK de Anthropic para PHP (`autoloader-suffix`
   `BuhocInvoiceReport`). No va en `vendor/`: PrestaShop carga el
   `vendor/autoload.php` de cada módulo en todas las páginas, y el SDK necesita PHP 8.1.
+- `classes/BuhocInvoiceReportOpenAi.php`: llamada a ChatGPT (API Responses de
+  OpenAI) con cURL, con el mismo esquema JSON que Claude.
 
 ## Novedades
 

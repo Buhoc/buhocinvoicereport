@@ -26,6 +26,7 @@ require_once __DIR__ . '/classes/BuhocInvoiceReportPdf.php';
 require_once __DIR__ . '/classes/BuhocInvoiceReportExport.php';
 require_once __DIR__ . '/classes/BuhocInvoiceReportKeyring.php';
 require_once __DIR__ . '/classes/BuhocInvoiceReportAi.php';
+require_once __DIR__ . '/classes/BuhocInvoiceReportOpenAi.php';
 
 // AI client (Anthropic SDK) and tools for the official MCP server (src/). PHP 8.1 or later only.
 if (version_compare(PHP_VERSION, '8.1.0', '>=')) {
@@ -50,8 +51,11 @@ class Buhocinvoicereport extends Module
 
     /** Global settings (Configuration::getGlobalValue). */
     public const CONFIG = [
+        'BUHOCINVREP_AI_PROVIDER' => 'anthropic',
         'BUHOCINVREP_AI_KEY' => '',
         'BUHOCINVREP_AI_MODEL' => 'claude-opus-5-5',
+        'BUHOCINVREP_AI_OPENAI_KEY' => '',
+        'BUHOCINVREP_AI_OPENAI_MODEL' => 'gpt-6.2-sol',
         'BUHOCINVREP_AI_BUDGET' => '5',
         'BUHOCINVREP_PERSONAL' => '0',
         'BUHOCINVREP_LINES' => '1',
@@ -65,7 +69,7 @@ class Buhocinvoicereport extends Module
     {
         $this->name = 'buhocinvoicereport';
         $this->tab = 'billing_invoicing';
-        $this->version = '1.0.2';
+        $this->version = '1.1.0';
         $this->author = 'Buhoc';
         $this->need_instance = 0;
         $this->bootstrap = true;

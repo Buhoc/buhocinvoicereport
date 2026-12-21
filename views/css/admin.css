@@ -120,6 +120,9 @@
 .bir .bir-ok-text { color: #1e8e5a; font-weight: 700; }
 .bir .bir-settings label { display: block; margin: 10px 0 4px; font-weight: 600; }
 .bir .bir-settings .bir-check { display: flex; font-weight: 400; }
+.bir .bir-provider-box { border: 1px solid #dfe3e8; border-radius: 6px; padding: 4px 12px 12px; margin: 12px 0 0; }
+.bir .bir-provider-box[hidden] { display: none; }
+.bir .bir-provider-box legend { font-size: 13px; font-weight: 600; border: 0; margin: 0; padding: 0 4px; width: auto; color: inherit; }
 .bir .bir-ai-result { margin-top: 16px; }
 .bir .bir-ai-summary { font-size: 15px; color: var(--bs-navy); }
 .bir .bir-ai-issues { padding-left: 20px; }

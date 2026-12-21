@@ -30,7 +30,7 @@ class BuhocInvoiceReportKeyring
         'onepagecheckout' => ['name' => 'One Page Checkout', 'anthropic' => 'BUHOC_OPC_AI_API_KEY', 'openai' => 'BUHOC_OPC_AI_OPENAI_KEY'],
         'buhocstock' => ['name' => 'Gestión de Stock Avanzada', 'anthropic' => 'BS_AI_ANTHROPIC_KEY', 'openai' => 'BS_AI_OPENAI_KEY', 'encrypted' => true],
         'buhocpos' => ['name' => 'TPV', 'anthropic' => 'BUHOCPOS_AI_KEY'],
-        'buhocinvoicereport' => ['name' => 'Informe de facturas para la gestoría', 'anthropic' => 'BUHOCINVREP_AI_KEY'],
+        'buhocinvoicereport' => ['name' => 'Informe de facturas para la gestoría', 'anthropic' => 'BUHOCINVREP_AI_KEY', 'openai' => 'BUHOCINVREP_AI_OPENAI_KEY'],
     ];
 
     /**

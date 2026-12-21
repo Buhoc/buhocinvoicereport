@@ -131,20 +131,36 @@ class AdminBuhocInvoiceReportController extends ModuleAdminController
 
             return;
         }
-        $key = trim((string) Tools::getValue('BUHOCINVREP_AI_KEY'));
-        if (Tools::getValue('delete_key')) {
-            Configuration::updateGlobalValue('BUHOCINVREP_AI_KEY', '');
-        } elseif ($key !== '' && strpos($key, '…') === false) {
-            if (!BuhocInvoiceReportKeyring::looksValid('anthropic', $key)) {
-                $this->errors[] = $this->module->t('That does not look like a Claude API key. It starts with sk-ant-.');
+        // Keys first: a wrong key stops the save, so nothing is half saved.
+        $keys = [];
+        foreach (BuhocInvoiceReportAi::PROVIDERS as $provider => $info) {
+            $field = $info['key_config'];
+            $key = trim((string) Tools::getValue($field));
+            if (Tools::getValue('delete_key_' . $provider)) {
+                $keys[$field] = '';
+            } elseif ($key !== '' && strpos($key, '…') === false) {
+                if (!BuhocInvoiceReportKeyring::looksValid($provider, $key)) {
+                    $this->errors[] = $provider === 'openai'
+                        ? $this->module->t('That does not look like an OpenAI API key. It starts with sk- (and not with sk-ant-, which is a Claude key).')
+                        : $this->module->t('That does not look like a Claude API key. It starts with sk-ant-.');
 
-                return;
+                    return;
+                }
+                $keys[$field] = $key;
             }
-            Configuration::updateGlobalValue('BUHOCINVREP_AI_KEY', $key);
         }
-        $model = (string) Tools::getValue('BUHOCINVREP_AI_MODEL');
-        if (isset(BuhocInvoiceReportAi::MODELS[$model])) {
-            Configuration::updateGlobalValue('BUHOCINVREP_AI_MODEL', $model);
+        foreach ($keys as $field => $key) {
+            Configuration::updateGlobalValue($field, $key);
+        }
+        foreach (BuhocInvoiceReportAi::PROVIDERS as $provider => $info) {
+            $model = (string) Tools::getValue($info['model_config']);
+            if (isset($info['models'][$model])) {
+                Configuration::updateGlobalValue($info['model_config'], $model);
+            }
+        }
+        $provider = (string) Tools::getValue('BUHOCINVREP_AI_PROVIDER');
+        if (isset(BuhocInvoiceReportAi::PROVIDERS[$provider])) {
+            Configuration::updateGlobalValue('BUHOCINVREP_AI_PROVIDER', $provider);
         }
         Configuration::updateGlobalValue('BUHOCINVREP_AI_BUDGET', (string) max(0, (float) str_replace(',', '.', (string) Tools::getValue('BUHOCINVREP_AI_BUDGET'))));
         Configuration::updateGlobalValue('BUHOCINVREP_PERSONAL', (int) (bool) Tools::getValue('BUHOCINVREP_PERSONAL'));
@@ -155,7 +171,7 @@ class AdminBuhocInvoiceReportController extends ModuleAdminController
         $this->confirmations[] = $this->module->t('Settings saved.');
     }
 
-    /** Explanation of the checks with Claude (POST, JSON). */
+    /** Explanation of the checks with Claude or ChatGPT (POST, JSON). */
     public function ajaxProcessExplain()
     {
         header('Content-Type: application/json; charset=UTF-8');
@@ -508,20 +524,38 @@ class AdminBuhocInvoiceReportController extends ModuleAdminController
     private function aiView()
     {
         $ai = new BuhocInvoiceReportAi($this->module);
-        $own = (string) Configuration::getGlobalValue('BUHOCINVREP_AI_KEY');
-        $key = $ai->key();
-        $models = [];
-        foreach (BuhocInvoiceReportAi::MODELS as $id => $model) {
-            $models[] = ['id' => $id, 'label' => $model['label']];
+        $current = $ai->provider();
+        $providers = [];
+        foreach (BuhocInvoiceReportAi::PROVIDERS as $id => $info) {
+            $own = (string) Configuration::getGlobalValue($info['key_config']);
+            $key = $ai->key($id);
+            $models = [];
+            foreach ($info['models'] as $model => $price) {
+                $models[] = ['id' => $model, 'label' => $price['label']];
+            }
+            $providers[] = [
+                'id' => $id,
+                'label' => $info['label'],
+                'company' => $info['company'],
+                'key_field' => $info['key_config'],
+                'model_field' => $info['model_config'],
+                'supported' => BuhocInvoiceReportAi::supported($id),
+                'has_key' => $key['key'] !== '',
+                'own_key' => $own !== '' ? BuhocInvoiceReportKeyring::mask($own) : '',
+                'shared_from' => $own === '' ? $key['source'] : '',
+                'model' => $ai->model($id),
+                'models' => $models,
+            ];
         }
+        $active = $providers[array_search($current, array_column($providers, 'id'), true)];
 
         return [
-            'supported' => BuhocInvoiceReportAi::supported(),
-            'has_key' => $key['key'] !== '',
-            'own_key' => $own !== '' ? BuhocInvoiceReportKeyring::mask($own) : '',
-            'shared_from' => $own === '' ? $key['source'] : '',
-            'model' => $ai->model(),
-            'models' => $models,
+            'provider' => $current,
+            'label' => $active['label'],
+            'company' => $active['company'],
+            'supported' => $active['supported'],
+            'has_key' => $active['has_key'],
+            'providers' => $providers,
             'budget' => $ai->budget(),
             'usage' => $ai->monthUsage(),
         ];

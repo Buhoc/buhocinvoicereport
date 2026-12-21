@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 1.1.0
+
+- ChatGPT (OpenAI) como segunda opción para la explicación con IA. Claude sigue siendo el proveedor por defecto y el recomendado; quien ya paga OpenAI puede elegir ChatGPT en los ajustes de IA, con su clave y su modelo (GPT-6.2 Sol, GPT-6.2 Astra o GPT-6.1 Terra).
+- La clave de OpenAI de otro módulo de Buhoc se usa sola, igual que la de Claude. Las dos claves no se confunden: una clave de Claude no se acepta como de OpenAI ni al revés.
+- ChatGPT funciona también con PHP inferior a 8.1 (se llama con cURL, sin SDK). OpenAI no guarda las peticiones.
+- El presupuesto mensual y la tarjeta de gasto cuentan los dos proveedores.
+- Al actualizar, las tiendas siguen con Claude y conservan su clave, su modelo y su presupuesto.
+
 ## 1.0.2
 
 - Al actualizar, avisa a Buhoc del dominio de la tienda, su nombre y las versiones del módulo, PrestaShop y PHP, como al instalar y como los demás módulos de Buhoc. La 1.0.1 no lo hacía. No envía facturas, pedidos ni clientes.

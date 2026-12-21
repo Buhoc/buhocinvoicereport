@@ -58,7 +58,19 @@
       });
     }
 
-    // Explanation with Claude.
+    // AI settings: only the key and the model of the chosen provider.
+    var provider = root.querySelector('.bir-provider');
+    if (provider) {
+      var showProvider = function () {
+        root.querySelectorAll('.bir-provider-box').forEach(function (box) {
+          box.hidden = box.getAttribute('data-provider') !== provider.value;
+        });
+      };
+      provider.addEventListener('change', showProvider);
+      showProvider();
+    }
+
+    // Explanation with Claude or ChatGPT.
     var button = root.querySelector('.bir-explain');
     var box = root.querySelector('.bir-ai-result');
     if (button && box) {

@@ -139,6 +139,51 @@ foreach ($invoices as $row) {
 }
 $ok($names === 0, 'Lo que recibe Claude no lleva nombres de clientes');
 
+// 9 bis. ChatGPT como segunda opción (sin conexión: la respuesta es de mentira).
+$ok($ai->provider() === 'anthropic' || Configuration::getGlobalValue('BUHOCINVREP_AI_PROVIDER') === 'openai', 'Claude es el proveedor por defecto');
+$ok(BuhocInvoiceReportAi::DEFAULT_PROVIDER === 'anthropic' && array_keys(BuhocInvoiceReportAi::PROVIDERS)[0] === 'anthropic', 'Claude va primero');
+$ok(BuhocInvoiceReportKeyring::looksValid('openai', 'sk-proj-' . str_repeat('a', 40)) && !BuhocInvoiceReportKeyring::looksValid('openai', 'sk-ant-' . str_repeat('a', 40))
+    && !BuhocInvoiceReportKeyring::looksValid('anthropic', 'sk-proj-' . str_repeat('a', 40)), 'Las claves de OpenAI y de Claude no se confunden');
+$sent = null;
+BuhocInvoiceReportOpenAi::$transport = function ($body) use (&$sent) {
+    $sent = $body;
+
+    return [200, [
+        'model' => 'gpt-6.2-sol-2026-11-01',
+        'status' => 'completed',
+        'output' => [
+            ['type' => 'reasoning'],
+            ['type' => 'message', 'content' => [['type' => 'output_text', 'text' => '{"summary":"Bien","issues":[],"email_subject":"Informe","email_body":"Hola"}']]],
+        ],
+        'usage' => ['input_tokens' => 1000, 'output_tokens' => 200, 'input_tokens_details' => ['cached_tokens' => 400]],
+    ]];
+};
+$res = BuhocInvoiceReportOpenAi::json('sk-test', 'gpt-6.2-sol', 'system', 'texto', ['type' => 'object']);
+$ok($res['error'] === '' && $res['data']['summary'] === 'Bien' && $res['usage']['input'] === 600 && $res['usage']['cache_read'] === 400 && $res['usage']['output'] === 200, 'ChatGPT: respuesta y tokens');
+$ok($sent['store'] === false && $sent['text']['format']['type'] === 'json_schema' && $sent['text']['format']['strict'] === true, 'ChatGPT: no guarda la petición y pide JSON con esquema');
+$ok(abs(BuhocInvoiceReportAi::cost('gpt-6.2-sol-2026-11-01', $res['usage']) - (600 * 8 + 200 * 40 + 400 * 0.40) / 1000000) < 1e-9, 'Un modelo desconocido se cobra al precio más alto');
+$ok(abs(BuhocInvoiceReportAi::cost('gpt-6.2-sol', $res['usage']) - (600 * 2 + 200 * 10 + 400 * 0.10) / 1000000) < 1e-9, 'Coste de ChatGPT');
+$cut = BuhocInvoiceReportOpenAi::parse(['status' => 'incomplete', 'incomplete_details' => ['reason' => 'max_output_tokens'], 'output' => []], 'gpt-6.2-sol');
+$refused = BuhocInvoiceReportOpenAi::parse(['status' => 'completed', 'output' => [['type' => 'message', 'content' => [['type' => 'refusal', 'refusal' => 'No']]]]], 'gpt-6.2-sol');
+$ok($cut['error'] === 'truncated' && $refused['error'] === 'refusal' && $refused['data'] === null, 'ChatGPT: respuesta cortada y rechazo');
+$codes = [];
+foreach ([[401, []], [429, ['error' => ['code' => 'insufficient_quota']]], [503, []], [0, null]] as $case) {
+    $calls = 0;
+    BuhocInvoiceReportOpenAi::$transport = function () use ($case, &$calls) {
+        ++$calls;
+
+        return $case;
+    };
+    try {
+        BuhocInvoiceReportOpenAi::json('sk-test', 'gpt-6.2-sol', 's', 't', []);
+        $codes[] = 'sin error';
+    } catch (RuntimeException $e) {
+        $codes[] = $e->getMessage() . '/' . $calls;
+    }
+}
+$ok($codes === ['auth/1', 'credit/1', 'busy/3', 'connection/1'], 'ChatGPT: errores (' . implode(', ', $codes) . ')');
+BuhocInvoiceReportOpenAi::$transport = null;
+
 // 10. Archivos.
 $export = new BuhocInvoiceReportExport($module, $data);
 @mkdir($out, 0777, true);
