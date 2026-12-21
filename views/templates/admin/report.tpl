@@ -183,7 +183,7 @@
             <div class="alert alert-warning">{l s='Claude needs PHP 8.1 or later. You can choose ChatGPT in the AI settings, which works with your PHP. The report and the files work without AI.' mod='buhocinvoicereport'}</div>
           {/if}
         {elseif !$ai.has_key}
-          <div class="alert alert-info">{l s='Add a %s API key in the AI settings to use it.' sprintf=[$ai.company] mod='buhocinvoicereport'}</div>
+          <div class="alert alert-info">{l s='Add a %s API key in the AI settings to use it.' sprintf=[$ai.company] mod='buhocinvoicereport'}{if $ai.provider == 'anthropic'} {l s='If you already use OpenAI, you can choose ChatGPT in the same settings.' mod='buhocinvoicereport'}{/if}</div>
         {elseif $bir.report}
           <button type="button" class="btn btn-primary bir-explain" data-url="{$bir.ajax_url|escape:'htmlall':'UTF-8'}" data-working="{l s='%s is reading the report…' sprintf=[$ai.label] mod='buhocinvoicereport'}"><i class="material-icons">auto_awesome</i> {l s='Explain this period' mod='buhocinvoicereport'}</button>
           <p class="bir-help bir-privacy">{if $bir.personal}{l s='%s will receive the names and tax IDs that appear in the findings.' sprintf=[$ai.label] mod='buhocinvoicereport'}{else}{l s='%s receives invoice numbers, amounts and countries, without names, addresses or tax IDs.' sprintf=[$ai.label] mod='buhocinvoicereport'}{/if}</p>
@@ -244,8 +244,8 @@
 
     <div class="bir-card">
       {assign var=st value=$bir.mcp}
-      <h2><i class="material-icons">hub</i> {l s='Ask Claude from Claude Desktop or claude.ai' mod='buhocinvoicereport'}</h2>
-      <p class="bir-help">{l s='With PrestaShop MCP Server, the official module, Claude can consult the invoices of the shop: «how much VAT do I have to pay this quarter?», «which invoices have a problem?». The tools are read-only.' mod='buhocinvoicereport'}</p>
+      <h2><i class="material-icons">hub</i> {l s='Ask about your invoices from Claude (or ChatGPT)' mod='buhocinvoicereport'}</h2>
+      <p class="bir-help">{l s='With PrestaShop MCP Server, the official module, Claude can consult the invoices of the shop from Claude Desktop or claude.ai: «how much VAT do I have to pay this quarter?», «which invoices have a problem?». It also works with ChatGPT and other MCP-compatible assistants, if the MCP server of the shop is published over HTTPS. The tools are read-only.' mod='buhocinvoicereport'}</p>
       <p>
         <strong>PrestaShop MCP Server:</strong>
         {if !$st.compatible}<span class="bir-warning-text">{l s='needs PrestaShop 8.2 and PHP 8.1' mod='buhocinvoicereport'}</span>

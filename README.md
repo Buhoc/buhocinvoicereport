@@ -81,7 +81,9 @@ PHP inferior a 8.1, porque se llama con cURL y no necesita SDK.
 ### Herramientas para Claude (MCP)
 
 Con el **servidor MCP oficial de PrestaShop** (PrestaShop 8.2 o superior),
-Claude puede consultar las facturas desde Claude Desktop o claude.ai:
+Claude puede consultar las facturas desde Claude Desktop o claude.ai. MCP es
+un estándar abierto: también funcionan con ChatGPT y otros asistentes
+compatibles, si el servidor MCP de la tienda está publicado por HTTPS.
 
 | Herramienta | Qué responde |
 |---|---|

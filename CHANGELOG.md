@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 1.1.1
+
+- Si falta la clave de Claude, el aviso recuerda que se puede elegir ChatGPT en los mismos ajustes.
+- El apartado de las herramientas MCP pasa a «Pregunta por tus facturas desde Claude (o ChatGPT)»: además de Claude Desktop y claude.ai, funcionan con ChatGPT y otros asistentes compatibles con MCP si el servidor MCP de la tienda está publicado por HTTPS.
+- Solo cambian textos; ajustes y tablas no cambian.
+
 ## 1.1.0
 
 - ChatGPT (OpenAI) como segunda opción para la explicación con IA. Claude sigue siendo el proveedor por defecto y el recomendado; quien ya paga OpenAI puede elegir ChatGPT en los ajustes de IA, con su clave y su modelo (GPT-6.2 Sol, GPT-6.2 Astra o GPT-6.1 Terra).

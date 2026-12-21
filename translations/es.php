@@ -206,7 +206,7 @@ $_MODULE['<{buhocinvoicereport}prestashop>report_9e819010c1f3c8b379144e54321b2c0
 $_MODULE['<{buhocinvoicereport}prestashop>report_d4b88378c67f05ae46c73bbbd2a903ae'] = 'Proveedor de IA';
 $_MODULE['<{buhocinvoicereport}prestashop>report_2c178b1d7a60a3c2b37ca4221d322899'] = 'Ajustes de IA';
 $_MODULE['<{buhocinvoicereport}prestashop>report_77f383157c86f55e5ef8512442a9569a'] = 'Añade una clave de API de %s en los ajustes de IA para usarla.';
-$_MODULE['<{buhocinvoicereport}prestashop>report_53eec4e2116f0514a56b6b05329e8da2'] = 'Pregunta a Claude desde Claude Desktop o claude.ai';
+$_MODULE['<{buhocinvoicereport}prestashop>report_8cd6bd88bb188a486d1fe27ab12341f6'] = 'Pregunta por tus facturas desde Claude (o ChatGPT)';
 $_MODULE['<{buhocinvoicereport}prestashop>report_f838a0de98d074e875c1fb05cc3871b6'] = 'BUHOC · FACTURACIÓN';
 $_MODULE['<{buhocinvoicereport}prestashop>report_6b274c6156d174cc3c00e145f884ea28'] = 'Por país';
 $_MODULE['<{buhocinvoicereport}prestashop>report_e85b0094ffb045d198eeaa125996f52a'] = 'ChatGPT (OpenAI), segunda opción';
@@ -235,6 +235,7 @@ $_MODULE['<{buhocinvoicereport}prestashop>report_fd67d2df0ce0207cd42d2f6bfbf9bce
 $_MODULE['<{buhocinvoicereport}prestashop>report_6d8ca0fb2fec3b9a17b766ffc3075271'] = 'Explicar este periodo';
 $_MODULE['<{buhocinvoicereport}prestashop>report_0b27918290ff5323bea1e3b78a9cf04e'] = 'Archivo';
 $_MODULE['<{buhocinvoicereport}prestashop>report_5da618e8e4b89c66fe86e32cdafde142'] = 'Desde';
+$_MODULE['<{buhocinvoicereport}prestashop>report_65d83bb22d18659eed8f5b5a258e4d1b'] = 'Si ya usas OpenAI, puedes elegir ChatGPT en los mismos ajustes.';
 $_MODULE['<{buhocinvoicereport}prestashop>report_f9018304088fd59f416d6f65ff19591c'] = 'Informe de facturas para la gestoría';
 $_MODULE['<{buhocinvoicereport}prestashop>report_fce9a6a1bd2a2050eb86d33103f46fd3'] = 'Facturas';
 $_MODULE['<{buhocinvoicereport}prestashop>report_e12c1a4c4f3efea29188f5f8a18cdfe9'] = 'Facturas menos abonos: las cifras que la gestoría comprueba para la declaración de IVA.';
@@ -274,7 +275,7 @@ $_MODULE['<{buhocinvoicereport}prestashop>report_b3ed785620f3a0535edf66853aa8c94
 $_MODULE['<{buhocinvoicereport}prestashop>report_f97010136bd4210dca0005336aae92ad'] = 'IVA por tipo';
 $_MODULE['<{buhocinvoicereport}prestashop>report_27f8ecc99bb1c70a10c589a17cc69a4c'] = 'Trabajamos con Claude y lo recomendamos. Si ya pagas OpenAI, puedes usar ChatGPT en su lugar.';
 $_MODULE['<{buhocinvoicereport}prestashop>report_43a702501e8b5c29b08561edf9d0b098'] = 'Quién descargó qué periodo. Los archivos se generan al pedirlos y no se guardan en el servidor.';
-$_MODULE['<{buhocinvoicereport}prestashop>report_c328c7d4cccd77794d0499873e62dca3'] = 'Con PrestaShop MCP Server, el módulo oficial, Claude puede consultar las facturas de la tienda: «¿cuánto IVA tengo que pagar este trimestre?», «¿qué facturas tienen algún problema?». Las herramientas son de solo lectura.';
+$_MODULE['<{buhocinvoicereport}prestashop>report_c4c1eb2f6640841244477c4dc10781fd'] = 'Con PrestaShop MCP Server, el módulo oficial, Claude puede consultar las facturas de la tienda desde Claude Desktop o claude.ai: «¿cuánto IVA tengo que pagar este trimestre?», «¿qué facturas tienen algún problema?». También funciona con ChatGPT y otros asistentes compatibles con MCP, si el servidor MCP de la tienda está publicado por HTTPS. Las herramientas son de solo lectura.';
 $_MODULE['<{buhocinvoicereport}prestashop>report_d6bc77cdbeb848c32403579843ea9d9b'] = 'importes en';
 $_MODULE['<{buhocinvoicereport}prestashop>report_ccd1066343c95877b75b79d47c36bebe'] = 'configuración';
 $_MODULE['<{buhocinvoicereport}prestashop>report_e5d7cffe25654f7e3a1e334118c71549'] = 'correctas';
