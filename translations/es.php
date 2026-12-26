@@ -294,6 +294,7 @@ $_MODULE['<{buhocinvoicereport}prestashop>report_fbb44b4487415b134bce9c790a27fe5
 $_MODULE['<{buhocinvoicereport}prestashop>report_3879149292f9af4469cec013785d6dfd'] = 'avisos';
 $_MODULE['<{buhocinvoicereport}prestashop>report_3abba2b37af008bc7fdf6017d2f3e240'] = 'con detalle de líneas';
 $_MODULE['<{buhocinvoicereport}prestashop>report_7b28a2b7d2a5c2aaee6936e5b6bf7d5c'] = '… y %d más. El Excel tiene la lista completa.';
+$_MODULE['<{buhocinvoicereport}prestashop>report_6b101d96cb39b4e6e6f1d211cad9ae18'] = 'Para usar la IA, tu perfil necesita el permiso de editar en esta pestaña.';
 $_MODULE['<{buhocinvoicereport}prestashop>table_26197d6828a3b69926b04e216ea336c7'] = 'Nada en este periodo.';
 $_MODULE['<{buhocinvoicereport}prestashop>table_bc2d0aeec47fbe48da952641fd8bca37'] = 'Se muestran las primeras %1$d de %2$d filas. Descarga el Excel o el CSV para verlas todas.';
 $_MODULE['<{buhocinvoicereport}prestashop>tarjeta-gasto_d274b256f512b00275b4abedee1f0fce'] = 'Gasto de IA este mes';

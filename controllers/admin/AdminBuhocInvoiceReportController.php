@@ -175,7 +175,8 @@ class AdminBuhocInvoiceReportController extends ModuleAdminController
     public function ajaxProcessExplain()
     {
         header('Content-Type: application/json; charset=UTF-8');
-        if (!$this->access('view')) {
+        // Each explanation is charged to the API key of the shop.
+        if (!$this->access('edit')) {
             exit(json_encode(['ok' => false, 'error' => $this->module->t('You do not have permission to use the AI.')]));
         }
         @set_time_limit(300);

@@ -184,6 +184,8 @@
           {/if}
         {elseif !$ai.has_key}
           <div class="alert alert-info">{l s='Add a %s API key in the AI settings to use it.' sprintf=[$ai.company] mod='buhocinvoicereport'}{if $ai.provider == 'anthropic'} {l s='If you already use OpenAI, you can choose ChatGPT in the same settings.' mod='buhocinvoicereport'}{/if}</div>
+        {elseif !$bir.can_edit}
+          <div class="alert alert-info">{l s='To use the AI, your profile needs the edit permission on this tab.' mod='buhocinvoicereport'}</div>
         {elseif $bir.report}
           <button type="button" class="btn btn-primary bir-explain" data-url="{$bir.ajax_url|escape:'htmlall':'UTF-8'}" data-working="{l s='%s is reading the report…' sprintf=[$ai.label] mod='buhocinvoicereport'}"><i class="material-icons">auto_awesome</i> {l s='Explain this period' mod='buhocinvoicereport'}</button>
           <p class="bir-help bir-privacy">{if $bir.personal}{l s='%s will receive the names and tax IDs that appear in the findings.' sprintf=[$ai.label] mod='buhocinvoicereport'}{else}{l s='%s receives invoice numbers, amounts and countries, without names, addresses or tax IDs.' sprintf=[$ai.label] mod='buhocinvoicereport'}{/if}</p>

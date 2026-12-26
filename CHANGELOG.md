@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 1.1.2
+
+- La explicación con IA pide ahora el permiso de editar en la pestaña del informe. Antes bastaba con el de ver, y cada explicación gasta de la clave de la tienda. Ver y exportar el informe sigue igual.
+
 ## 1.1.1
 
 - Si falta la clave de Claude, el aviso recuerda que se puede elegir ChatGPT en los mismos ajustes.
