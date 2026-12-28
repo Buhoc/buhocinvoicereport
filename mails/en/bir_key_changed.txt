@@ -1,0 +1,13 @@
+AI key changed
+
+The {bir_company} API key used by the module "Invoice Report for Accountants" in {bir_shop} has changed.
+
+Change: {bir_change}
+Key ending in: {bir_ending}
+Who: {bir_who}
+IP address: {bir_ip}
+Date (shop time): {bir_date}
+
+If you or someone in your team did it, you do not have to do anything.
+
+If you do not recognise it, revoke the key in the {bir_company} account, review the administrators of the shop (Advanced Parameters > Team) and change your password.

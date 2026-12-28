@@ -25,6 +25,7 @@ require_once __DIR__ . '/classes/BuhocInvoiceReportXlsx.php';
 require_once __DIR__ . '/classes/BuhocInvoiceReportPdf.php';
 require_once __DIR__ . '/classes/BuhocInvoiceReportExport.php';
 require_once __DIR__ . '/classes/BuhocInvoiceReportKeyring.php';
+require_once __DIR__ . '/classes/BuhocInvoiceReportKeys.php';
 require_once __DIR__ . '/classes/BuhocInvoiceReportAi.php';
 require_once __DIR__ . '/classes/BuhocInvoiceReportOpenAi.php';
 
@@ -57,6 +58,8 @@ class Buhocinvoicereport extends Module
         'BUHOCINVREP_AI_OPENAI_KEY' => '',
         'BUHOCINVREP_AI_OPENAI_MODEL' => 'gpt-6.2-sol',
         'BUHOCINVREP_AI_BUDGET' => '5',
+        // 1 when the saved keys are encrypted: a plain one found later was not saved from the panel.
+        'BUHOCINVREP_KEYS_SEALED' => '1',
         'BUHOCINVREP_PERSONAL' => '0',
         'BUHOCINVREP_LINES' => '1',
     ];
@@ -69,7 +72,7 @@ class Buhocinvoicereport extends Module
     {
         $this->name = 'buhocinvoicereport';
         $this->tab = 'billing_invoicing';
-        $this->version = '1.1.2';
+        $this->version = '1.1.3';
         $this->author = 'Buhoc';
         $this->need_instance = 0;
         $this->bootstrap = true;

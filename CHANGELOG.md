@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 1.1.3
+
+- La clave de API se guarda cifrada en la base de datos (AES-256-GCM); la que ya tenías se cifra al actualizar y sigue siendo la misma. Protege si alguien se lleva una copia de la base de datos, no si controla los archivos del servidor. Si la tienda se migra sin conservar su clave de cifrado (`cookie_key`), hay que volver a poner la clave.
+- Aviso por correo a la tienda y a sus SuperAdmin activos cuando se añade, sustituye o borra la clave en el panel, y cuando el módulo encuentra una clave sin cifrar puesta fuera del panel. El correo solo lleva los 4 últimos caracteres.
+- Mensajes distintos cuando Claude u OpenAI rechazan la petición por venir de una IP no permitida o por haber llegado al tope de gasto. Antes parecía que la clave era incorrecta o que el servicio estaba ocupado.
+
 ## 1.1.2
 
 - La explicación con IA pide ahora el permiso de editar en la pestaña del informe. Antes bastaba con el de ver, y cada explicación gasta de la clave de la tienda. Ver y exportar el informe sigue igual.

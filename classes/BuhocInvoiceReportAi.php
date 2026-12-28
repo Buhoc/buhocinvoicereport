@@ -99,16 +99,21 @@ class BuhocInvoiceReportAi
 
     /**
      * Key of this module or, if empty, of another Buhoc module. 'source' names the module that lends it.
+     * 'unreadable': there is a key of this module but it cannot be decrypted; no other key replaces it.
      *
-     * @return array{key: string, source: string}
+     * @return array{key: string, source: string, unreadable: bool}
      */
     public function key($provider = null)
     {
         $provider = $provider ?: $this->provider();
-        $own = (string) Configuration::getGlobalValue(self::PROVIDERS[$provider]['key_config']);
-        $found = BuhocInvoiceReportKeyring::resolve($provider, (int) Context::getContext()->shop->id, $own);
+        $keys = new BuhocInvoiceReportKeys($this->module);
+        $own = $keys->own($provider);
+        if ($own['unreadable']) {
+            return ['key' => '', 'source' => '', 'unreadable' => true];
+        }
+        $found = BuhocInvoiceReportKeyring::resolve($provider, (int) Context::getContext()->shop->id, $own['key']);
 
-        return ['key' => $found['key'], 'source' => $found['name']];
+        return ['key' => $found['key'], 'source' => $found['name'], 'unreadable' => false];
     }
 
     public function model($provider = null)
@@ -189,7 +194,11 @@ class BuhocInvoiceReportAi
         if ($budget > 0 && $this->monthSpend() >= $budget) {
             throw new RuntimeException(sprintf($this->module->t('The AI budget of this month (%s $) has been reached. Raise it in the AI settings.'), number_format($budget, 2, ',', '.')));
         }
-        $key = $this->key()['key'];
+        $found = $this->key();
+        if ($found['unreadable'] && !self::$fake) {
+            throw new RuntimeException(sprintf($this->module->t('The saved %s API key cannot be read, because the encryption key of the shop has changed. Enter it again in the AI settings.'), self::PROVIDERS[$provider]['company']));
+        }
+        $key = $found['key'];
         if ($key === '' && !self::$fake) {
             throw new RuntimeException(sprintf($this->module->t('There is no %s API key. Add it in the AI settings.'), self::PROVIDERS[$provider]['company']));
         }
@@ -317,6 +326,13 @@ class BuhocInvoiceReportAi
             'credit' => $provider === 'openai'
                 ? $this->module->t('The OpenAI account has no credit. Check the billing in platform.openai.com.')
                 : $this->module->t('The Anthropic account has no credit. Check the billing in platform.claude.com.'),
+            'ip' => $provider === 'openai'
+                ? $this->module->t('OpenAI has rejected the request because it comes from an IP address that is not allowed. The key may be correct: add the outgoing IP address of the server (ask your hosting provider for it) to the IP allowlist in platform.openai.com.')
+                : $this->module->t('Anthropic has rejected the request because it comes from an IP address that is not allowed. The key may be correct: add the outgoing IP address of the server (ask your hosting provider for it) to the IP allowlist in platform.claude.com.'),
+            'limit' => $provider === 'openai'
+                ? $this->module->t('The spending limit of your OpenAI account, project or key has been reached. The key is still valid: raise the limit in platform.openai.com or wait until it renews.')
+                : $this->module->t('The spending limit of your Anthropic account or workspace has been reached. The key is still valid: raise the limit in platform.claude.com or wait until it renews.'),
+            'permission' => $this->module->t('Anthropic does not allow this request. Check in platform.claude.com that the key has permission and, if you use an IP allowlist, that it includes the IP address of the server.'),
             'busy' => sprintf($this->module->t('%s is very busy right now. Try again in a moment.'), $name),
             'connection' => sprintf($this->module->t('%s cannot be reached. Check the connection of the server.'), $name),
             'refusal' => sprintf($this->module->t('%s did not want to process this request.'), $name),

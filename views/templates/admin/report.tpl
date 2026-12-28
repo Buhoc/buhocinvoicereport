@@ -217,7 +217,8 @@
               <legend>{$p.label|escape:'htmlall':'UTF-8'} ({$p.company|escape:'htmlall':'UTF-8'})</legend>
               <label for="bir-key-{$p.id|escape:'htmlall':'UTF-8'}">{l s='%s API key' sprintf=[$p.company] mod='buhocinvoicereport'}</label>
               <input type="password" id="bir-key-{$p.id|escape:'htmlall':'UTF-8'}" name="{$p.key_field|escape:'htmlall':'UTF-8'}" class="form-control" autocomplete="off" placeholder="{if $p.own_key}{$p.own_key|escape:'htmlall':'UTF-8'}{elseif $p.id == 'anthropic'}sk-ant-…{else}sk-…{/if}"{if !$bir.can_edit} disabled{/if}>
-              {if $p.own_key}
+              {if $p.unreadable}<p class="bir-warning-text">{l s='The saved key cannot be read, because the encryption key of the shop has changed. Enter it again.' mod='buhocinvoicereport'}</p>{/if}
+              {if $p.own_key || $p.unreadable}
                 <label class="bir-check"><input type="checkbox" name="delete_key_{$p.id|escape:'htmlall':'UTF-8'}" value="1"> {l s='Delete the key of this module' mod='buhocinvoicereport'}</label>
               {elseif $p.shared_from}
                 <p class="bir-help">{l s='Using the key of the module «%s». Write another one here to use a key of its own.' sprintf=[$p.shared_from] mod='buhocinvoicereport'}</p>

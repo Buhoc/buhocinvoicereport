@@ -78,6 +78,14 @@ segunda opción**, con su clave (o la de otro módulo de Buhoc) y su modelo.
 OpenAI no guarda las peticiones (`store: false`). ChatGPT funciona también con
 PHP inferior a 8.1, porque se llama con cURL y no necesita SDK.
 
+### Seguridad de la clave
+
+La clave de API se guarda **cifrada** y el panel solo enseña su principio y su
+final. Si cambia, el módulo avisa por correo a la tienda y a sus SuperAdmin. El
+cifrado protege una copia robada de la base de datos, no un servidor en el que
+alguien ya puede leer los archivos: pon también un tope de gasto y una lista de
+IP permitidas en tu cuenta de Claude u OpenAI.
+
 ### Herramientas para Claude (MCP)
 
 Con el **servidor MCP oficial de PrestaShop** (PrestaShop 8.2 o superior),

@@ -280,5 +280,21 @@
 "warnings": "avisos",
 "with line detail": "con detalle de líneas",
 "… and %d more.": "… y %d más.",
-"… and %d more. The Excel file has the same list.": "… y %d más. El Excel tiene la lista completa."
+"… and %d more. The Excel file has the same list.": "… y %d más. El Excel tiene la lista completa.",
+"The saved %s API key cannot be read, because the encryption key of the shop has changed. Enter it again in the AI settings.": "No se puede leer la clave de API de %s guardada, porque ha cambiado la clave de cifrado de la tienda. Vuelve a ponerla en los ajustes de IA.",
+"The saved key cannot be read, because the encryption key of the shop has changed. Enter it again.": "No se puede leer la clave guardada, porque ha cambiado la clave de cifrado de la tienda. Vuelve a ponerla.",
+"OpenAI has rejected the request because it comes from an IP address that is not allowed. The key may be correct: add the outgoing IP address of the server (ask your hosting provider for it) to the IP allowlist in platform.openai.com.": "OpenAI ha rechazado la petición porque viene de una IP no permitida. La clave puede estar bien: añade la IP de salida del servidor (pídesela a tu hosting) a la lista de IP permitidas en platform.openai.com.",
+"Anthropic has rejected the request because it comes from an IP address that is not allowed. The key may be correct: add the outgoing IP address of the server (ask your hosting provider for it) to the IP allowlist in platform.claude.com.": "Anthropic ha rechazado la petición porque viene de una IP no permitida. La clave puede estar bien: añade la IP de salida del servidor (pídesela a tu hosting) a la lista de IP permitidas en platform.claude.com.",
+"The spending limit of your OpenAI account, project or key has been reached. The key is still valid: raise the limit in platform.openai.com or wait until it renews.": "Se ha alcanzado el tope de gasto de tu cuenta, proyecto o clave de OpenAI. La clave sigue siendo válida: sube el tope en platform.openai.com o espera a que se renueve.",
+"The spending limit of your Anthropic account or workspace has been reached. The key is still valid: raise the limit in platform.claude.com or wait until it renews.": "Se ha alcanzado el tope de gasto de tu cuenta o espacio de trabajo de Anthropic. La clave sigue siendo válida: sube el tope en platform.claude.com o espera a que se renueve.",
+"Anthropic does not allow this request. Check in platform.claude.com that the key has permission and, if you use an IP allowlist, that it includes the IP address of the server.": "Anthropic no permite esta petición. Comprueba en platform.claude.com que la clave tiene permiso y, si usas una lista de IP permitidas, que incluye la IP del servidor.",
+"The API key has not been saved: this server cannot encrypt it. Ask your hosting provider to enable the OpenSSL extension of PHP.": "La clave de API no se ha guardado: este servidor no puede cifrarla. Pide a tu hosting que active la extensión OpenSSL de PHP.",
+"The API key has been changed, but the notice could not be emailed. Check the email settings of the shop.": "La clave de API se ha cambiado, pero no se ha podido enviar el aviso por correo. Revisa la configuración de correo de la tienda.",
+"A key has been added": "Se ha añadido una clave",
+"The key has been replaced by another one": "Se ha sustituido la clave por otra",
+"The key has been deleted": "Se ha borrado la clave",
+"The key has been changed outside the module panel": "La clave se ha cambiado fuera del panel del módulo",
+"Unknown": "Desconocido",
+"The %s API key has changed": "Ha cambiado la clave de API de %s",
+"To use the AI, your profile needs the edit permission on this tab.": "Para usar la IA, tu perfil necesita el permiso de editar en esta pestaña."
 }

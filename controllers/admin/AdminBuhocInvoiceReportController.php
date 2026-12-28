@@ -137,7 +137,7 @@ class AdminBuhocInvoiceReportController extends ModuleAdminController
             $field = $info['key_config'];
             $key = trim((string) Tools::getValue($field));
             if (Tools::getValue('delete_key_' . $provider)) {
-                $keys[$field] = '';
+                $keys[$provider] = '';
             } elseif ($key !== '' && strpos($key, '…') === false) {
                 if (!BuhocInvoiceReportKeyring::looksValid($provider, $key)) {
                     $this->errors[] = $provider === 'openai'
@@ -146,11 +146,20 @@ class AdminBuhocInvoiceReportController extends ModuleAdminController
 
                     return;
                 }
-                $keys[$field] = $key;
+                $keys[$provider] = $key;
             }
         }
-        foreach ($keys as $field => $key) {
-            Configuration::updateGlobalValue($field, $key);
+        $store = new BuhocInvoiceReportKeys($this->module);
+        foreach ($keys as $provider => $key) {
+            $result = $store->save($provider, $key, $this->context->employee);
+            if ($result === 'not_encrypted') {
+                $this->errors[] = $this->module->t('The API key has not been saved: this server cannot encrypt it. Ask your hosting provider to enable the OpenSSL extension of PHP.');
+
+                return;
+            }
+            if ($result === 'not_notified') {
+                $this->warnings[] = $this->module->t('The API key has been changed, but the notice could not be emailed. Check the email settings of the shop.');
+            }
         }
         foreach (BuhocInvoiceReportAi::PROVIDERS as $provider => $info) {
             $model = (string) Tools::getValue($info['model_config']);
@@ -525,10 +534,11 @@ class AdminBuhocInvoiceReportController extends ModuleAdminController
     private function aiView()
     {
         $ai = new BuhocInvoiceReportAi($this->module);
+        $keys = new BuhocInvoiceReportKeys($this->module);
         $current = $ai->provider();
         $providers = [];
         foreach (BuhocInvoiceReportAi::PROVIDERS as $id => $info) {
-            $own = (string) Configuration::getGlobalValue($info['key_config']);
+            $own = $keys->own($id);
             $key = $ai->key($id);
             $models = [];
             foreach ($info['models'] as $model => $price) {
@@ -542,8 +552,9 @@ class AdminBuhocInvoiceReportController extends ModuleAdminController
                 'model_field' => $info['model_config'],
                 'supported' => BuhocInvoiceReportAi::supported($id),
                 'has_key' => $key['key'] !== '',
-                'own_key' => $own !== '' ? BuhocInvoiceReportKeyring::mask($own) : '',
-                'shared_from' => $own === '' ? $key['source'] : '',
+                'own_key' => $own['key'] !== '' ? BuhocInvoiceReportKeyring::mask($own['key']) : '',
+                'unreadable' => $own['unreadable'],
+                'shared_from' => $own['key'] === '' ? $key['source'] : '',
                 'model' => $ai->model($id),
                 'models' => $models,
             ];

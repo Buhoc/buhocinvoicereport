@@ -21,6 +21,9 @@ class BuhocInvoiceReportKeyring
     /** Nombre técnico del módulo que usa esta copia: su clave no cuenta como compartida. */
     const SELF = 'buhocinvoicereport';
 
+    /** Comienzo de las claves cifradas con seal(); el número es la versión del formato. */
+    const ENCRYPTED = 'bhk1:';
+
     /** Módulos Buhoc con IA y dónde guarda cada uno su clave. */
     const SOURCES = [
         'buhocaiassistant' => ['name' => 'Asistente de compras con IA', 'anthropic' => 'BUHOCAIASSISTANT_API_KEY', 'openai' => 'BUHOCAIASSISTANT_OPENAI_KEY'],
@@ -62,7 +65,9 @@ class BuhocInvoiceReportKeyring
                 continue;
             }
             $value = trim((string) Configuration::get($source[$provider], null, null, (int) $idShop));
-            if ($value !== '' && !empty($source['encrypted'])) {
+            if (self::isEncrypted($value)) {
+                $value = self::open($value, $provider);
+            } elseif ($value !== '' && !empty($source['encrypted'])) {
                 $value = self::decrypt($value, (int) $idShop, $provider);
             }
             if (self::looksValid($provider, $value)) {
@@ -87,6 +92,58 @@ class BuhocInvoiceReportKeyring
     {
         $key = (string) $key;
         return $key === '' ? '' : substr($key, 0, 7) . '…' . substr($key, -4);
+    }
+
+    /** Una clave guardada con seal(). */
+    public static function isEncrypted($value)
+    {
+        return strpos((string) $value, self::ENCRYPTED) === 0;
+    }
+
+    /** El servidor puede cifrar (OpenSSL con AES-256-GCM). */
+    public static function canEncrypt()
+    {
+        return function_exists('openssl_encrypt') && in_array('aes-256-gcm', array_map('strtolower', openssl_get_cipher_methods()), true);
+    }
+
+    /**
+     * Cifra una clave para guardarla (AES-256-GCM). La clave de cifrado sale de _COOKIE_KEY_, que
+     * está en los archivos de la tienda y no en la base de datos. El proveedor va autenticado, así
+     * que una clave cifrada de Claude no se puede hacer pasar por una de OpenAI.
+     *
+     * @return string '' si no se puede cifrar
+     */
+    public static function seal($key, $provider)
+    {
+        $key = trim((string) $key);
+        if ($key === '' || !self::canEncrypt()) {
+            return '';
+        }
+        $iv = random_bytes(12);
+        $tag = '';
+        $cipher = openssl_encrypt($key, 'aes-256-gcm', self::secret(), OPENSSL_RAW_DATA, $iv, $tag, 'buhoc:' . $provider);
+
+        return $cipher === false ? '' : self::ENCRYPTED . base64_encode($iv . $tag . $cipher);
+    }
+
+    /** Descifra lo que guarda seal(); '' si no se puede (otra _COOKIE_KEY_, valor cambiado). */
+    public static function open($value, $provider)
+    {
+        if (!self::isEncrypted($value) || !self::canEncrypt()) {
+            return '';
+        }
+        $bytes = base64_decode(substr((string) $value, strlen(self::ENCRYPTED)), true);
+        if ($bytes === false || strlen($bytes) < 29) {
+            return '';
+        }
+        $key = openssl_decrypt(substr($bytes, 28), 'aes-256-gcm', self::secret(), OPENSSL_RAW_DATA, substr($bytes, 0, 12), substr($bytes, 12, 16), 'buhoc:' . $provider);
+
+        return $key === false ? '' : $key;
+    }
+
+    private static function secret()
+    {
+        return hash_hmac('sha256', 'buhoc-ai-key', _COOKIE_KEY_, true);
     }
 
     /** Descifra las claves que guarda Gestión de Stock Avanzada (AES-256-GCM con la clave de la instalación). */
